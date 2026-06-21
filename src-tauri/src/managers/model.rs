@@ -27,6 +27,7 @@ pub enum EngineType {
     GigaAM,
     Canary,
     Cohere,
+    CodexDictation,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
@@ -121,6 +122,32 @@ impl ModelManager {
         .into_iter()
         .map(String::from)
         .collect();
+
+        available_models.insert(
+            "codex-dictation".to_string(),
+            ModelInfo {
+                id: "codex-dictation".to_string(),
+                name: "Codex Dictation".to_string(),
+                description: "Cloud transcription using the local Codex Desktop ChatGPT session."
+                    .to_string(),
+                filename: String::new(),
+                url: None,
+                sha256: None,
+                size_mb: 0,
+                is_downloaded: true,
+                is_downloading: false,
+                partial_size: 0,
+                is_directory: false,
+                engine_type: EngineType::CodexDictation,
+                accuracy_score: 0.90,
+                speed_score: 0.90,
+                supports_translation: false,
+                is_recommended: false,
+                supported_languages: whisper_languages.clone(),
+                supports_language_selection: true,
+                is_custom: false,
+            },
+        );
 
         // TODO this should be read from a JSON file or something..
         available_models.insert(
@@ -723,6 +750,13 @@ impl ModelManager {
         let mut models = self.available_models.lock().unwrap();
 
         for model in models.values_mut() {
+            if matches!(model.engine_type, EngineType::CodexDictation) {
+                model.is_downloaded = true;
+                model.is_downloading = false;
+                model.partial_size = 0;
+                continue;
+            }
+
             if model.is_directory {
                 // For directory-based models, check if the directory exists
                 let model_path = self.models_dir.join(&model.filename);
@@ -992,6 +1026,12 @@ impl ModelManager {
 
         let model_info =
             model_info.ok_or_else(|| anyhow::anyhow!("Model not found: {}", model_id))?;
+
+        if matches!(model_info.engine_type, EngineType::CodexDictation) {
+            return Err(anyhow::anyhow!(
+                "Codex Dictation is a built-in remote model and cannot be downloaded"
+            ));
+        }
 
         let url = model_info
             .url
@@ -1334,6 +1374,12 @@ impl ModelManager {
 
         let model_info =
             model_info.ok_or_else(|| anyhow::anyhow!("Model not found: {}", model_id))?;
+
+        if matches!(model_info.engine_type, EngineType::CodexDictation) {
+            return Err(anyhow::anyhow!(
+                "Codex Dictation is a built-in remote model and cannot be deleted"
+            ));
+        }
 
         debug!("ModelManager: Found model info: {:?}", model_info);
 
