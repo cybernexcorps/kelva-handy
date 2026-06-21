@@ -1,5 +1,9 @@
 # Handy
 
+<p align="center">
+  <img src="docs/assets/github-social-preview.png" alt="Kelva Handy GitHub social preview" width="100%">
+</p>
+
 [![Discord](https://img.shields.io/badge/Discord-%235865F2.svg?style=for-the-badge&logo=discord&logoColor=white)](https://discord.com/invite/WVBeWsNXK4)
 
 **A free, open source, and extensible speech-to-text application that works completely offline.**
