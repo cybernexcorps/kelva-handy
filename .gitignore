@@ -43,3 +43,7 @@ blob-report/
 
 # Nix build output
 result
+
+# Tauri updater signing keys (private key must not be committed)
+src-tauri/*.key
+src-tauri/*.key.pub
