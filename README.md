@@ -1,14 +1,17 @@
-# Handy
+# Kelva Handy
 
 <p align="center">
   <img src="docs/assets/github-social-preview.png" alt="Kelva Handy GitHub social preview" width="100%">
 </p>
 
 [![Discord](https://img.shields.io/badge/Discord-%235865F2.svg?style=for-the-badge&logo=discord&logoColor=white)](https://discord.com/invite/WVBeWsNXK4)
+[![GitHub release](https://img.shields.io/github/v/release/cybernexcorps/kelva-handy?style=for-the-badge)](https://github.com/cybernexcorps/kelva-handy/releases)
 
 **A free, open source, and extensible speech-to-text application that works completely offline.**
 
-Handy is a cross-platform desktop application that provides simple, privacy-focused speech transcription. Press a shortcut, speak, and have your words appear in any text field. This happens on your own computer without sending any information to the cloud.
+Kelva Handy is a fork of [**Handy**](https://github.com/cjpais/Handy) by [cjpais](https://github.com/cjpais), adding a Windows NSIS installer with portable-mode support and auto-update from this fork's GitHub releases. All credit for the original application goes to the upstream project.
+
+Kelva Handy is a cross-platform desktop application that provides simple, privacy-focused speech transcription. Press a shortcut, speak, and have your words appear in any text field. This happens on your own computer without sending any information to the cloud.
 
 ## Why Handy?
 
@@ -40,18 +43,42 @@ The process is entirely local:
 
 ### Installation
 
-1. Download the latest release from the [releases page](https://github.com/cjpais/Handy/releases) or the [website](https://handy.computer)
-   - **macOS**: Also available via [Homebrew cask](https://formulae.brew.sh/cask/handy): `brew install --cask handy`
-   - **Windows**: Also available via [winget](https://github.com/microsoft/winget-pkgs): `winget install cjpais.Handy` \
-     **Note:** The Homebrew cask and winget package are not maintained by the Handy developers.
-2. Install the application
-3. Launch Handy and grant necessary system permissions (microphone, accessibility)
-4. Configure your preferred keyboard shortcuts in Settings
-5. Start transcribing!
+#### Windows
+
+1. Download the latest `*-setup.exe` (x64 or arm64) from the [Kelva Handy releases page](https://github.com/cybernexcorps/kelva-handy/releases).
+2. Run the installer. Because the executable is unsigned, Windows SmartScreen will show a **"Windows protected your PC"** dialog.
+   - Click **"More info"**, then click **"Run anyway"** to proceed.
+3. Choose your installation mode when prompted:
+   - **Installed** — installs to `Program Files`, adds a Start Menu shortcut, and registers an uninstaller.
+   - **Portable** — extracts a self-contained folder you can place anywhere (including a USB drive). No registry changes are made.
+4. Launch Kelva Handy and grant necessary system permissions (microphone, accessibility).
+5. Configure your preferred keyboard shortcuts in Settings.
+6. Start transcribing!
+
+#### Linux
+
+Download the latest `.deb`, `.AppImage`, or `.rpm` from the [releases page](https://github.com/cybernexcorps/kelva-handy/releases).
+
+#### macOS
+
+Download from the [upstream Handy releases page](https://github.com/cjpais/Handy/releases) or via Homebrew: `brew install --cask handy`.
+> macOS builds are not currently packaged by this fork.
+
+### Updating
+
+Kelva Handy checks for updates automatically and will prompt you when a new version is available. Updates are served from this fork's [GitHub releases](https://github.com/cybernexcorps/kelva-handy/releases). You can also download the latest installer manually from that page at any time.
 
 ### Development Setup
 
 For detailed build instructions including platform-specific requirements, see [BUILD.md](BUILD.md).
+
+This project uses **Bun** as the package manager:
+
+```bash
+bun install          # install dependencies
+bun run tauri dev    # start development server
+bun run tauri build  # build release artifacts
+```
 
 ## Integrations
 
@@ -117,7 +144,7 @@ handy --start-hidden --no-tray
 
 ## Known Issues & Current Limitations
 
-This project is actively being developed and has some [known issues](https://github.com/cjpais/Handy/issues). We believe in transparency about the current state:
+This project is actively being developed and has some [known issues](https://github.com/cybernexcorps/kelva-handy/issues). We believe in transparency about the current state:
 
 ### Major Issues (Help Wanted)
 
@@ -462,15 +489,15 @@ Once you've found a flag that helps, export it from your shell profile (`~/.bash
 Exec=env HANDY_NO_GTK_LAYER_SHELL=1 handy
 ```
 
-If a workaround helps you, please [open an issue](https://github.com/cjpais/Handy/issues) describing your distro, desktop environment, and session type — that information helps us narrow down the underlying bug.
+If a workaround helps you, please [open an issue](https://github.com/cybernexcorps/kelva-handy/issues) describing your distro, desktop environment, and session type — that information helps us narrow down the underlying bug.
 
 ### How to Contribute
 
-1. **Check existing issues** at [github.com/cjpais/Handy/issues](https://github.com/cjpais/Handy/issues)
+1. **Check existing issues** at [github.com/cybernexcorps/kelva-handy/issues](https://github.com/cybernexcorps/kelva-handy/issues)
 2. **Fork the repository** and create a feature branch
 3. **Test thoroughly** on your target platform
 4. **Submit a pull request** with clear description of changes
-5. **Join the discussion** - reach out at [contact@handy.computer](mailto:contact@handy.computer)
+5. **Join the discussion** - reach out at [contact@handy.computer](mailto:contact@handy.computer) or open an issue on this fork
 
 The goal is to create both a useful tool and a foundation for others to build upon—a well-patterned, simple codebase that serves the community.
 
@@ -494,8 +521,10 @@ The goal is to create both a useful tool and a foundation for others to build up
 
 ## Related Projects
 
-- **[Handy CLI](https://github.com/cjpais/handy-cli)** - The original Python command-line version
-- **[handy.computer](https://handy.computer)** - Project website with demos and documentation
+- **[Kelva Handy](https://github.com/cybernexcorps/kelva-handy)** - This fork (Windows NSIS installer + portable mode + auto-update)
+- **[Handy](https://github.com/cjpais/Handy)** - The upstream project by cjpais
+- **[Handy CLI](https://github.com/cjpais/handy-cli)** - The original Python command-line version by cjpais
+- **[handy.computer](https://handy.computer)** - Upstream project website with demos and documentation
 
 ## License
 
