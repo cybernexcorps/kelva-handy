@@ -1,6 +1,6 @@
 # Build Instructions
 
-This guide covers how to set up the development environment and build Handy from source across different platforms.
+This guide covers how to set up the development environment and build **Kelva Handy** from source across different platforms. Kelva Handy is a fork of [Handy by cjpais](https://github.com/cjpais/Handy).
 
 ## Prerequisites
 
@@ -34,9 +34,17 @@ ORT_LIB_LOCATION=$(brew --prefix onnxruntime)/lib ORT_PREFER_DYNAMIC_LINK=1 bun 
 
 #### Windows
 
-- Microsoft C++ Build Tools
-- Visual Studio 2019/2022 with C++ development tools
-- Or Visual Studio Build Tools 2019/2022
+- **Rust** (stable, MSVC toolchain): install via [rustup](https://rustup.rs/). After installation run `rustup default stable-msvc`.
+- **Visual Studio 2022** with the **"Desktop development with C++"** workload (provides the MSVC linker and Windows SDK). Visual Studio Build Tools 2022 also works.
+- **Bun**: [https://bun.sh/](https://bun.sh/)
+- **Vulkan SDK 1.4.309.0**: download from [https://vulkan.lunarg.com/](https://vulkan.lunarg.com/) and set the `VULKAN_SDK` environment variable to its install directory (e.g. `C:\VulkanSDK\1.4.309.0`).
+- **cmake**: available via `winget install Kitware.CMake` or the Visual Studio installer.
+- **Long paths**: enable Git long-path support once after installing Git:
+  ```powershell
+  git config --system core.longpaths true
+  ```
+
+> **WebView2**: pre-installed on Windows 10 1803+ and Windows 11. The Kelva Handy installer bootstraps it for end users automatically; you do not need to install it manually to build.
 
 #### Linux
 
@@ -67,8 +75,8 @@ ORT_LIB_LOCATION=$(brew --prefix onnxruntime)/lib ORT_PREFER_DYNAMIC_LINK=1 bun 
 ### 1. Clone the Repository
 
 ```bash
-git clone git@github.com:cjpais/Handy.git
-cd Handy
+git clone https://github.com/cybernexcorps/kelva-handy.git
+cd kelva-handy
 ```
 
 ### 2. Install Dependencies
@@ -77,19 +85,68 @@ cd Handy
 bun install
 ```
 
-### 3. Start Dev Server
+### 3. Download the VAD Model
+
+The Silero VAD model is not included in the repository (it is gitignored). You must download it before building:
 
 ```bash
-bun tauri dev
+# From the repo root:
+curl -L https://blob.handy.computer/silero_vad_v4.onnx \
+  -o src-tauri/resources/models/silero_vad_v4.onnx
 ```
 
-### 4. Build for Production
+Verify the SHA-256 checksum before proceeding:
+
+```bash
+# Linux / macOS
+sha256sum src-tauri/resources/models/silero_vad_v4.onnx
+# Expected: a35ebf52fd3ce5f1469b2a36158dba761bc47b973ea3382b3186ca15b1f5af28
+
+# Windows (PowerShell)
+Get-FileHash src-tauri\resources\models\silero_vad_v4.onnx -Algorithm SHA256
+# Expected: A35EBF52FD3CE5F1469B2A36158DBA761BC47B973EA3382B3186CA15B1F5AF28
+```
+
+The CI workflow (`build.yml`) performs this download and checksum verification automatically.
+
+### 4. Start Dev Server
+
+```bash
+bun run tauri dev
+```
+
+### 5. Build for Production
 
 ```bash
 bun run tauri build
 ```
 
-This compiles a release binary and generates platform-specific bundles (deb, rpm, AppImage on Linux; dmg on macOS; msi on Windows).
+This compiles a release binary and generates platform-specific bundles (deb, rpm, AppImage on Linux; dmg on macOS; NSIS installer on Windows).
+
+#### Windows installer output
+
+The installer is written to:
+
+```
+src-tauri/target/release/bundle/nsis/Kelva*-setup.exe
+```
+
+For ARM64 Windows, add the target first and pass `--target`:
+
+```powershell
+rustup target add aarch64-pc-windows-msvc
+bun run tauri build -- --target aarch64-pc-windows-msvc
+```
+
+#### SmartScreen / unsigned binary note
+
+The installer is **not Authenticode-signed**. Windows SmartScreen will show a warning on first run. Users can click **"More info → Run anyway"** to proceed. Code signing is disabled in CI (`sign-binaries=false`).
+
+Auto-updater builds (`createUpdaterArtifacts=true`) additionally require a minisign private key via the `TAURI_SIGNING_PRIVATE_KEY` environment variable.
+
+#### CI alternative
+
+The GitHub Actions workflow (`.github/workflows/release.yml`, triggered via `workflow_dispatch`) builds installers for all platforms without a local toolchain. Use it for official releases.
 
 ## Linux Install (from source)
 

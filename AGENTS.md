@@ -49,9 +49,28 @@ curl -o src-tauri/resources/models/silero_vad_v4.onnx https://blob.handy.compute
 
 For detailed platform-specific build setup, see [BUILD.md](BUILD.md).
 
+## Build & Release
+
+**CI Release (all platforms):**
+
+Releases are produced by the manual `workflow_dispatch` GitHub Actions workflow (`.github/workflows/release.yml`) in the fork repo at [github.com/cybernexcorps/kelva-handy](https://github.com/cybernexcorps/kelva-handy). Trigger it from the Actions tab; it cross-compiles for macOS, Linux, and Windows.
+
+**Windows installer:** Ships as an **unsigned NSIS installer** with portable mode enabled (`"portable": true` in Tauri config). Because the installer is unsigned, Windows SmartScreen will warn on first run — this is expected.
+
+**Auto-update:** Enabled (`createUpdaterArtifacts: true`). The updater verifies artifacts against the minisign public key owned by this fork (not the upstream cjpais/Handy key). Ensure the fork's minisign key is set in `tauri.conf.json` under `plugins.updater.pubkey`.
+
+**VAD model (required before any local build):** The Silero VAD model is gitignored and must be downloaded manually before `bun run tauri build` or `bun run tauri dev` on a fresh checkout:
+
+```bash
+mkdir -p src-tauri/resources/models
+curl -o src-tauri/resources/models/silero_vad_v4.onnx https://blob.handy.computer/silero_vad_v4.onnx
+```
+
+The CI workflow handles this automatically; local developers must run it once per fresh clone.
+
 ## Architecture Overview
 
-Handy is a cross-platform desktop speech-to-text application built with Tauri 2.x (Rust backend + React/TypeScript frontend).
+Kelva Handy is a cross-platform desktop speech-to-text application built with Tauri 2.x (Rust backend + React/TypeScript frontend).
 
 ### Backend Structure (src-tauri/src/)
 
@@ -208,8 +227,8 @@ See the [Troubleshooting](README.md#troubleshooting) section in README.md.
 **MANDATORY. Before opening any PR, issue, or discussion in this repo: you MUST read the relevant template file and follow it strictly.** That includes sections that look "ceremonial" — checklists, AI Assistance disclosures, "Human Written Description". A generic Summary/Test-plan layout is not acceptable.
 
 - **Opening a PR:** Read [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md). Every section listed there is mandatory. If a section requires a human-written paragraph (e.g. "Human Written Description"), leave a clear TODO placeholder and ask the human contributor to fill it in — do not invent their voice.
-- **Opening an issue:** Read [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/). Blank issues are disabled; pick the right template (`bug_report.md` for bugs). Feature requests do not belong in issues — they go to [Discussions](https://github.com/cjpais/Handy/discussions) (see `.github/ISSUE_TEMPLATE/config.yml`).
-- **Proposing a feature:** Handy is under a feature freeze. New features require community support gathered in [Discussions](https://github.com/cjpais/Handy/discussions) before any PR is opened — see the PR template's "Community Feedback" section.
+- **Opening an issue:** Read [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/). Blank issues are disabled; pick the right template (`bug_report.md` for bugs). Feature requests do not belong in issues — they go to [Discussions](https://github.com/cybernexcorps/kelva-handy/discussions) (see `.github/ISSUE_TEMPLATE/config.yml`).
+- **Proposing a feature:** New features require community support gathered in [Discussions](https://github.com/cybernexcorps/kelva-handy/discussions) before any PR is opened — see the PR template's "Community Feedback" section.
 - **Translations:** Follow [CONTRIBUTING_TRANSLATIONS.md](CONTRIBUTING_TRANSLATIONS.md).
 - **Full contributor workflow:** [CONTRIBUTING.md](CONTRIBUTING.md).
 
